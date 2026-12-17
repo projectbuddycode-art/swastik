@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Video from "@/components/Video";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import EnquiryForm from "@/components/EnquiryForm";
+import { videos } from "@/lib/videos";
 import { getCopy, Locale } from "@/lib/content";
 
 const text = {
@@ -143,7 +144,7 @@ export default function HeritageHomepage({ locale }: { locale: Locale }) {
 
   return <><Header locale={locale} copy={c}/><main>
     <section className="grand-opening">
-      <Video src="/videos/hero-brand-film.mp4" mobileSrc="/videos/hero-brand-film-portrait.mp4" className="grand-video" />
+      <Video src={videos.hero.desktop} mobileSrc={videos.hero.mobile} className="grand-video" />
       <div className="grand-shade"/><div className="grand-lockup"><p className="grand-eyebrow">{t.eyebrow}</p><h1>{locale === "en" ? <>Building Foundations.<br/>Delivering Trust.</> : c.hero.title}</h1><p>{locale === "en" ? "Swastik Constructions undertakes building construction, road works, renovation and civil engineering contracts across India. With more than 25 years of professional construction experience behind its founder, the company brings practical site knowledge, responsible execution and a commitment to quality." : c.hero.copy}</p><div className="grand-actions"><Link href={`${p}/services`} className="heritage-primary">{c.hero.explore}<span>↗</span></Link><WhatsAppLink context="general" label={locale === "en" ? "Discuss Your Requirement on WhatsApp" : c.nav.discuss} className="heritage-secondary" /></div><div className="grand-experience"><span>25+</span><p>{c.hero.detail}</p></div></div>
     </section>
 
