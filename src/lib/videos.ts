@@ -1,7 +1,7 @@
 export const videos = {
   hero: {
-    desktop: "/videos/hero-brand-film.mp4",
-    mobile: "/videos/hero-brand-film-portrait.mp4",
+    desktop: "/videos/hero-brand-film-fast.mp4",
+    mobile: "/videos/hero-brand-film-portrait-fast.mp4",
   },
   engineering: "/videos/engineering-inspection.mp4",
   industrial: "/videos/industrial-construction.mp4",

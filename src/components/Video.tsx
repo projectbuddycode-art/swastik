@@ -7,7 +7,7 @@ const MOBILE_VIDEO_QUERY = "(max-width: 1024px), (hover: none) and (pointer: coa
 export default function Video({ src, mobileSrc, poster, className="", secondary=false, label="" }: { src:string; mobileSrc?:string; poster?:string; className?:string; secondary?:boolean; label?:string }) {
   const ref=useRef<HTMLVideoElement>(null);
   const [failed,setFailed]=useState(false);
-  const [activeSrc,setActiveSrc]=useState(()=>typeof window!=="undefined"&&window.matchMedia(MOBILE_VIDEO_QUERY).matches&&mobileSrc?mobileSrc:src);
+  const [activeSrc,setActiveSrc]=useState("");
 
   useEffect(() => {
     const query=window.matchMedia(MOBILE_VIDEO_QUERY);
@@ -19,7 +19,7 @@ export default function Video({ src, mobileSrc, poster, className="", secondary=
 
   useEffect(() => {
     const video=ref.current;
-    if (!video) return;
+    if (!video || !activeSrc) return;
     setFailed(false);
     video.pause();
     video.load();
@@ -44,12 +44,8 @@ export default function Video({ src, mobileSrc, poster, className="", secondary=
   }, [activeSrc]);
 
   function handleError() {
-    if (activeSrc!==src) {
-      setActiveSrc(src);
-      return;
-    }
     setFailed(true);
   }
 
-  return <span className={`video-shell ${className}${failed?" video-shell-failed":""}`}><video ref={ref} key={activeSrc} src={activeSrc} className="video-core" poster={poster} autoPlay muted loop playsInline preload={secondary?"metadata":"auto"} aria-label={label || undefined} onError={handleError} onLoadedMetadata={()=>setFailed(false)} onCanPlay={(event)=>{if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) event.currentTarget.play().catch(()=>{});}} onEnded={(event)=>{event.currentTarget.currentTime=0;event.currentTarget.play().catch(()=>{});}} />{!failed&&<span className="video-watermark-mask" aria-hidden="true" />}</span>;
+  return <span className={`video-shell ${className}${failed?" video-shell-failed":""}`}><video ref={ref} key={activeSrc||"pending"} src={activeSrc||undefined} className="video-core" poster={poster} autoPlay={Boolean(activeSrc)} muted loop playsInline preload={activeSrc?(secondary?"metadata":"auto"):"none"} aria-label={label || undefined} onError={handleError} onLoadedMetadata={()=>setFailed(false)} onCanPlay={(event)=>{if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) event.currentTarget.play().catch(()=>{});}} onEnded={(event)=>{event.currentTarget.currentTime=0;event.currentTarget.play().catch(()=>{});}} />{!failed&&<span className="video-watermark-mask" aria-hidden="true" />}</span>;
 }
