@@ -13,5 +13,5 @@ export default function Video({ src, mobileSrc, poster, className="", secondary=
     observer.observe(video);
     return () => observer.disconnect();
   }, []);
-  return <video ref={ref} className={className} poster={poster} autoPlay muted loop playsInline preload={secondary?"metadata":"auto"} aria-label={label || undefined}>{mobileSrc && <source src={mobileSrc} media="(max-width: 640px)" type="video/mp4" />}<source src={src} type="video/mp4"/><track kind="captions" /></video>;
+  return <span className={`video-shell ${className}`}><video ref={ref} className="video-core" poster={poster} autoPlay muted loop playsInline preload={secondary?"metadata":"auto"} aria-label={label || undefined}>{mobileSrc && <source src={mobileSrc} media="(max-width: 640px)" type="video/mp4" />}<source src={src} type="video/mp4"/><track kind="captions" /></video><span className="video-watermark-mask" aria-hidden="true" /></span>;
 }

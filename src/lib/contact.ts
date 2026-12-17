@@ -1,6 +1,5 @@
-// Replace this placeholder with the verified WhatsApp business number.
-// Format: country code followed by phone number, digits only.
-export const WHATSAPP_NUMBER = "";
+// Verified WhatsApp business number. Format: country code followed by phone number, digits only.
+export const WHATSAPP_NUMBER = "917397849634";
 
 export type WhatsAppContext = "general" | "building" | "road" | "renovation" | "commercial" | "industrial" | "turnkey";
 
