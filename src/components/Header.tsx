@@ -3,23 +3,28 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/content";
+import { getCopy } from "@/lib/content";
+import { useRouter } from "next/navigation";
 
-export default function Header({ locale, copy }: { locale: Locale; copy: any }) {
+export default function Header({ locale, copy }: { locale: Locale; copy: ReturnType<typeof getCopy> }) {
   const [open, setOpen] = useState(false);
+  const router=useRouter();
+  const [scrolled,setScrolled]=useState(false);
   useEffect(() => { localStorage.setItem("swastik-language", locale); }, [locale]);
+  useEffect(() => { const onScroll=()=>setScrolled(window.scrollY>24); onScroll(); window.addEventListener("scroll",onScroll,{passive:true}); return ()=>window.removeEventListener("scroll",onScroll); }, []);
   const prefix = `/${locale}`;
   const items = [[copy.nav.home, ""],[copy.nav.about,"/about"],[copy.nav.services,"/services"],[copy.nav.capabilities,"/capabilities"],[copy.nav.contact,"/contact"]];
 
   return <>
-    <header className="site-header">
-      <Link href={prefix} className="brand" aria-label="Swastik Constructions home" onClick={() => window.dispatchEvent(new CustomEvent("swastik:replay-brand"))}>
+    <header className={`site-header${scrolled?" is-scrolled":""}`}>
+      <Link href={prefix} className="brand" aria-label="Swastik Constructions home">
         <span className="brand-mark">S</span><span><strong>SWASTIK</strong><small>CONSTRUCTIONS</small></span>
       </Link>
       <nav className="desktop-nav" aria-label="Primary navigation">
         {items.map(([label, path]) => <Link key={path} href={`${prefix}${path}`}>{label}</Link>)}
       </nav>
       <div className="header-actions">
-        <label className="language-select"><span className="sr-only">Language</span><select value={locale} onChange={(e) => { const value=e.target.value; const path=window.location.pathname.split("/").slice(2).join("/"); window.location.href=`/${value}${path ? `/${path}` : ""}`; }}><option value="en">EN</option><option value="hi">हिं</option><option value="te">తెలు</option></select></label>
+        <label className="language-select"><span className="sr-only">Language</span><select value={locale} onChange={(e) => { const value=e.target.value; const path=window.location.pathname.split("/").slice(2).join("/"); router.push(`/${value}${path ? `/${path}` : ""}`); }}><option value="en">EN</option><option value="hi">हिं</option><option value="te">తెలు</option></select></label>
         <Link className="header-cta" href={`${prefix}/contact`}>{copy.nav.discuss}</Link>
         <button className="menu-button" aria-expanded={open} aria-label="Toggle navigation" onClick={() => setOpen(!open)}><span/><span/></button>
       </div>

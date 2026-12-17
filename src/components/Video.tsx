@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export default function Video({ src, poster, className="", secondary=false, portrait=false, label="" }: { src:string; poster?:string; className?:string; secondary?:boolean; portrait?:boolean; label?:string }) {
+export default function Video({ src, mobileSrc, poster, className="", secondary=false, label="" }: { src:string; mobileSrc?:string; poster?:string; className?:string; secondary?:boolean; label?:string }) {
   const ref=useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video=ref.current;
@@ -13,5 +13,5 @@ export default function Video({ src, poster, className="", secondary=false, port
     observer.observe(video);
     return () => observer.disconnect();
   }, []);
-  return <video ref={ref} className={className} src={src} poster={poster} autoPlay muted loop playsInline preload={secondary?"metadata":"auto"} aria-label={label || undefined}><track kind="captions" /></video>;
+  return <video ref={ref} className={className} poster={poster} autoPlay muted loop playsInline preload={secondary?"metadata":"auto"} aria-label={label || undefined}>{mobileSrc && <source src={mobileSrc} media="(max-width: 640px)" type="video/mp4" />}<source src={src} type="video/mp4"/><track kind="captions" /></video>;
 }
