@@ -24,28 +24,31 @@ export default function Video({ src, mobileSrc, poster, className="", secondary=
     video.pause();
     video.load();
 
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const tryPlay=()=>{ if (!reduced) video.play().catch(()=>{}); };
-    video.addEventListener("canplay",tryPlay);
+    let isIntersecting=!secondary;
+    const updatePlayback=()=>{
+      if (document.visibilityState!=="visible" || (secondary && !isIntersecting)) {
+        video.pause();
+        return;
+      }
+      video.play().catch(()=>{});
+    };
+    const observer=secondary?new IntersectionObserver(([entry])=>{
+      isIntersecting=entry.isIntersecting;
+      updatePlayback();
+    }):undefined;
+    observer?.observe(video);
+    video.addEventListener("canplay",updatePlayback);
+    if (!secondary) updatePlayback();
 
-    const observer=new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-      tryPlay();
-      window.requestAnimationFrame(tryPlay);
-    } else video.pause();
-    }, { threshold:.25 });
-    observer.observe(video);
-
-    const retries=[500,1500,3000].map((delay)=>window.setTimeout(tryPlay,delay));
-    const onVisible=()=>{ if (document.visibilityState==="visible") tryPlay(); };
+    const onVisible=updatePlayback;
     document.addEventListener("visibilitychange",onVisible);
 
-    return ()=>{ retries.forEach(window.clearTimeout); observer.disconnect(); video.removeEventListener("canplay",tryPlay); document.removeEventListener("visibilitychange",onVisible); video.pause(); };
-  }, [activeSrc]);
+    return ()=>{ observer?.disconnect(); video.removeEventListener("canplay",updatePlayback); document.removeEventListener("visibilitychange",onVisible); video.pause(); };
+  }, [activeSrc,secondary]);
 
   function handleError() {
     setFailed(true);
   }
 
-  return <span className={`video-shell ${className}${failed?" video-shell-failed":""}`}><video ref={ref} key={activeSrc||"pending"} src={activeSrc||undefined} className="video-core" poster={poster} autoPlay={Boolean(activeSrc)} muted loop playsInline preload={activeSrc?(secondary?"metadata":"auto"):"none"} aria-label={label || undefined} onError={handleError} onLoadedMetadata={()=>setFailed(false)} onCanPlay={(event)=>{if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) event.currentTarget.play().catch(()=>{});}} onEnded={(event)=>{event.currentTarget.currentTime=0;event.currentTarget.play().catch(()=>{});}} />{!failed&&<span className="video-watermark-mask" aria-hidden="true" />}</span>;
+  return <span className={`video-shell ${className}${failed?" video-shell-failed":""}`}><video ref={ref} key={activeSrc||"pending"} src={activeSrc||undefined} className="video-core" poster={poster} autoPlay={Boolean(activeSrc)&&!secondary} muted loop playsInline controls={false} preload={activeSrc?(secondary?"metadata":"auto"):"none"} aria-label={label || undefined} onError={handleError} onLoadedMetadata={()=>setFailed(false)} />{!failed&&<span className="video-watermark-mask" aria-hidden="true" />}</span>;
 }
